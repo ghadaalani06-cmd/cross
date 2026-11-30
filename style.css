@@ -1,4 +1,37 @@
 
+#psychology .benefits {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
+
+#psychology .benefit,
+#research .benefit {
+  background: #fff3d9;
+  border: 1px dashed #a67a52;
+  padding: 18px;
+  margin: 14px 0;
+}
+
+#psychology h3,
+#research h3 {
+  color: #693d2b;
+}
+
+#research a {
+  display: inline-block;
+  color: #693d2b;
+  font-weight: bold;
+  margin-top: 8px;
+  text-decoration: underline;
+}
+
+#research a:hover {
+  color: #a46b81;
+}
+
 * {
   box-sizing: border-box;
 }
