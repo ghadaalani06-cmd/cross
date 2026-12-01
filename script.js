@@ -5,8 +5,8 @@
 ========================================= */
 
 // 1. Replace these two values with your Supabase credentials
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://ixamlnbwiloljjausfhi.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_6IET7vw0BPfNjMm0bZdyyA_AtekS37m";
 
 // 2. Bucket name
 const BUCKET = "cross-stitch-album";
