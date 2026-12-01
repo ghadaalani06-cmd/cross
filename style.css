@@ -1,17 +1,26 @@
 
-.album-photo {
-  width: 100%;
-  max-height: 450px;
-  object-fit: contain;
-  display: block;
-  border-radius: 12px;
-}
+/* =========================================
+   ONLINE CROSS-STITCH ALBUM
+========================================= */
 
 .album-frame {
-  min-height: 250px;
+  width: 100%;
+  min-height: 260px;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 15px;
+  overflow: hidden;
+}
+
+.album-photo {
+  width: 100%;
+  max-width: 700px;
+  max-height: 500px;
+  object-fit: contain;
+  display: block;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
 .album-empty {
@@ -19,294 +28,75 @@
   padding: 40px 15px;
 }
 
+.album-placeholder {
+  font-size: 45px;
+}
+
+.album-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 15px;
+}
+
 .dot {
+  background: transparent;
   border: none;
-  background: none;
-  font-size: 25px;
-  cursor: pointer;
   color: #c7a6a0;
+  cursor: pointer;
+  font-size: 25px;
+  padding: 3px;
 }
 
 .dot.active {
   color: #805c60;
+  transform: scale(1.2);
+}
+
+.upload-area {
+  text-align: center;
+  margin-top: 25px;
+}
+
+.upload-button {
+  cursor: pointer;
+  display: inline-block;
 }
 
 #photo-upload {
   display: none;
 }
 
-#psychology .benefits {
-  display: grid;
-  grid-template-columns:
-    repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
-  margin-top: 25px;
+#upload-status {
+  margin-top: 12px;
+  word-break: break-word;
 }
 
-#psychology .benefit,
-#research .benefit {
-  background: #fff3d9;
-  border: 1px dashed #a67a52;
-  padding: 18px;
-  margin: 14px 0;
-}
-
-#psychology h3,
-#research h3 {
-  color: #693d2b;
-}
-
-#research a {
-  display: inline-block;
-  color: #693d2b;
-  font-weight: bold;
-  margin-top: 8px;
-  text-decoration: underline;
-}
-
-#research a:hover {
-  color: #a46b81;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-:root {
-  --kraft: #c99c6c;
-  --cream: #ffebc5;
-  --brown: #552f21;
-  --deep: #693d2b;
-  --edge: #a67a52;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  padding: 22px;
-  background: var(--kraft);
-  color: var(--brown);
-  font-family: Georgia, "Times New Roman", serif;
-}
-
-.site {
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.paper {
-  background: var(--cream);
-  padding: 36px 28px;
-  margin: 22px 0;
-
-  clip-path: polygon(
-    0 2%, 5% 1%, 12% 3%, 18% 1%,
-    25% 3%, 34% 1%, 42% 3%, 50% 1%,
-    58% 3%, 66% 1%, 75% 3%, 85% 1%,
-    93% 3%, 100% 1%, 100% 97%,
-    94% 99%, 85% 97%, 77% 99%,
-    67% 97%, 58% 99%, 49% 97%,
-    39% 99%, 29% 97%, 19% 99%,
-    9% 97%, 0 99%
-  );
-}
-
-.title-paper {
-  text-align: center;
-  padding: 48px 20px 36px;
-}
-
-.title-paper h1 {
-  font-family: cursive;
-  font-size: clamp(42px, 8vw, 76px);
-  margin: 0;
-}
-
-.subtitle {
-  font-size: clamp(20px, 4vw, 32px);
-  letter-spacing: 6px;
-  margin: 8px 0;
-}
-
-.tagline {
-  font-style: italic;
-  margin-top: 24px;
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  margin: 20px 0;
-}
-
-.nav a {
-  color: var(--deep);
-  border: 1px solid var(--deep);
-  padding: 10px 16px;
-  text-decoration: none;
-}
-
-.nav a:hover {
-  background: var(--deep);
-  color: var(--cream);
-}
-
-.section h2,
-.footer h2 {
-  font-family: cursive;
-  text-align: center;
-  font-size: clamp(28px, 5vw, 38px);
-}
-
-p {
-  line-height: 1.85;
-  font-size: 17px;
-}
-
-.benefits {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
-  margin-top: 24px;
-}
-
-.benefit {
-  border: 1px dashed var(--edge);
-  padding: 16px;
-}
-
-.benefit h3 {
-  margin-top: 0;
-}
-
-.benefit p {
-  margin-bottom: 0;
-}
-
-.stitch-decoration {
-  text-align: center;
-  font-size: 48px;
-  margin: 25px 0;
-}
-
-.quote,
-.caption {
-  text-align: center;
-  font-style: italic;
-}
-
-.center {
-  text-align: center;
-}
-
-.album-frame {
-  min-height: 280px;
-  background: #e4c39e;
-  border: 8px solid #fff6df;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  overflow: hidden;
-}
-
-.album-frame img {
-  display: block;
-  max-width: 100%;
-  max-height: 65vh;
-  object-fit: contain;
-}
-
-.album-empty {
-  text-align: center;
-  padding: 30px;
-}
-
-.album-placeholder {
-  font-size: 70px;
-}
-
-.album-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin: 16px 0;
-}
-
-.button {
-  background: var(--deep);
-  color: var(--cream);
-  border: 0;
-  padding: 11px 16px;
-  cursor: pointer;
-  font: inherit;
-  border-radius: 3px;
-}
-
-.button:hover {
-  opacity: 0.88;
-}
-
-.dots {
-  text-align: center;
-  min-height: 20px;
-}
-
-.dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #c6a27d;
-  margin: 4px;
-}
-
-.dot.active {
-  background: var(--deep);
-}
-
-.upload-area {
-  text-align: center;
-  margin-top: 22px;
-}
-
-#photo-upload {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-}
-
-.small {
-  font-size: 13px;
-}
-
-.footer {
-  text-align: center;
+.album-section img {
+  transition: opacity 0.3s ease;
 }
 
 @media (max-width: 600px) {
-  body {
-    padding: 10px;
+  .album-frame {
+    min-height: 200px;
+    padding: 8px;
   }
 
-  .paper {
-    padding: 28px 18px;
+  .album-photo {
+    max-height: 350px;
   }
 
   .album-controls {
-    gap: 10px;
-  }
-
-  .button {
-    padding: 10px 12px;
+    gap: 8px;
   }
 }
