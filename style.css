@@ -1,4 +1,40 @@
 
+.album-photo {
+  width: 100%;
+  max-height: 450px;
+  object-fit: contain;
+  display: block;
+  border-radius: 12px;
+}
+
+.album-frame {
+  min-height: 250px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.album-empty {
+  text-align: center;
+  padding: 40px 15px;
+}
+
+.dot {
+  border: none;
+  background: none;
+  font-size: 25px;
+  cursor: pointer;
+  color: #c7a6a0;
+}
+
+.dot.active {
+  color: #805c60;
+}
+
+#photo-upload {
+  display: none;
+}
+
 #psychology .benefits {
   display: grid;
   grid-template-columns:
