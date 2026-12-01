@@ -1,98 +1,117 @@
 
-const upload = document.getElementById("photo-upload");
-const frame = document.querySelector(".album-frame");
+/* =========================================
+   GHADA'S CROSS-STITCH ONLINE ALBUM
+   Supabase Storage
+========================================= */
+
+// 1. Replace these two values with your Supabase credentials
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+// 2. Bucket name
+const BUCKET = "cross-stitch-album";
+
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+// 3. Album elements
+const frame = document.getElementById("album-frame");
 const caption = document.getElementById("album-caption");
 const count = document.getElementById("album-count");
 const dots = document.getElementById("album-dots");
+const upload = document.getElementById("photo-upload");
+const status = document.getElementById("upload-status");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 
 let photos = [];
 let current = 0;
 
-const DB_NAME = "GhadaCrossStitchAlbum";
-const STORE = "photos";
+// 4. Load photos from Supabase
+async function loadPhotos() {
+  status.textContent = "Loading album...";
 
-function openDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(STORE, {
-        keyPath: "id",
-        autoIncrement: true
-      });
-    };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function savePhoto(file) {
-  const db = await openDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE, "readwrite");
-
-    transaction.objectStore(STORE).add({
-      name: file.name,
-      image: file
+  const { data, error } = await db.storage
+    .from(BUCKET)
+    .list("", {
+      limit: 1000,
+      sortBy: {
+        column: "created_at",
+        order: "asc"
+      }
     });
 
-    transaction.oncomplete = resolve;
-    transaction.onerror = () => reject(transaction.error);
-  });
+  if (error) {
+    console.error(error);
+    status.textContent = "Unable to load album.";
+    showEmpty();
+    return;
+  }
+
+  photos = (data || []).filter(file =>
+    file.name &&
+    file.name !== ".emptyFolderPlaceholder"
+  );
+
+  current = Math.min(current, Math.max(photos.length - 1, 0));
+
+  renderAlbum();
+  status.textContent = "";
 }
 
-async function loadPhotos() {
-  const db = await openDB();
+// 5. Display an empty album
+function showEmpty() {
+  frame.innerHTML = `
+    <div class="album-empty">
+      <div class="album-placeholder">🧵🌷</div>
+      <p>Your handmade creations will appear here ♡</p>
+    </div>
+  `;
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE, "readonly");
-    const request = transaction.objectStore(STORE).getAll();
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+  caption.textContent = "My handmade creations";
+  count.textContent = "0 / 0";
+  dots.innerHTML = "";
 }
 
+// 6. Display current photo
 function renderAlbum() {
   frame.innerHTML = "";
   dots.innerHTML = "";
 
-  if (photos.length === 0) {
-    frame.innerHTML = `
-      <div class="album-empty">
-        <div class="album-placeholder">🧵🌷</div>
-        <p>Your handmade creations will appear here ♡</p>
-      </div>
-    `;
-
-    caption.textContent = "My handmade creations";
-    count.textContent = "0 / 0";
+  if (!photos.length) {
+    showEmpty();
     return;
   }
 
-  current = Math.min(current, photos.length - 1);
+  const photo = photos[current];
+
+  const { data } = db.storage
+    .from(BUCKET)
+    .getPublicUrl(photo.name);
 
   const img = document.createElement("img");
-  img.src = URL.createObjectURL(photos[current].image);
-  img.alt = photos[current].name;
+
+  img.src = data.publicUrl;
+  img.alt = photo.name;
   img.className = "album-photo";
 
   frame.appendChild(img);
 
-  caption.textContent = photos[current].name;
+  caption.textContent = photo.name;
   count.textContent = `${current + 1} / ${photos.length}`;
 
   photos.forEach((photo, index) => {
     const dot = document.createElement("button");
-    dot.className = "dot";
+
+    dot.type = "button";
+    dot.className = index === current
+      ? "dot active"
+      : "dot";
+
     dot.textContent = "•";
     dot.setAttribute("aria-label", `Show photo ${index + 1}`);
-
-    if (index === current) dot.classList.add("active");
 
     dot.addEventListener("click", () => {
       current = index;
@@ -103,26 +122,84 @@ function renderAlbum() {
   });
 }
 
-upload.addEventListener("change", async (event) => {
-  const files = Array.from(event.target.files)
-    .filter(file => file.type.startsWith("image/"));
+// 7. Upload photos online
+async function uploadPhotos(files) {
+  status.textContent = "Uploading photos...";
 
-  try {
-    for (const file of files) {
-      await savePhoto(file);
+  let uploaded = 0;
+  let failed = 0;
+
+  for (const file of files) {
+    if (!file.type.startsWith("image/")) {
+      failed++;
+      continue;
     }
 
-    photos = await loadPhotos();
-    current = photos.length - files.length;
-    renderAlbum();
+    // Limit individual photo size to 10 MB
+    if (file.size > 10 * 1024 * 1024) {
+      failed++;
+      continue;
+    }
 
-    upload.value = "";
+    const safeName = file.name.replace(
+      /[^a-zA-Z0-9._-]/g,
+      "_"
+    );
+
+    const fileName =
+      Date.now() +
+      "-" +
+      Math.random().toString(36).slice(2) +
+      "-" +
+      safeName;
+
+    const { error } = await db.storage
+      .from(BUCKET)
+      .upload(fileName, file, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if (error) {
+      console.error("Upload error:", error);
+      failed++;
+    } else {
+      uploaded++;
+    }
+  }
+
+  await loadPhotos();
+
+  if (failed === 0) {
+    status.textContent = `${uploaded} photo(s) saved successfully ♡`;
+  } else {
+    status.textContent =
+      `${uploaded} photo(s) uploaded. ${failed} failed.`;
+  }
+}
+
+// 8. Upload button
+upload.addEventListener("change", async (event) => {
+  const files = Array.from(event.target.files || []);
+
+  if (!files.length) return;
+
+  upload.disabled = true;
+
+  try {
+    await uploadPhotos(files);
+    current = Math.max(photos.length - 1, 0);
+    renderAlbum();
   } catch (error) {
-    alert("Unable to save photos. Please try again.");
     console.error(error);
+    status.textContent = "Something went wrong during upload.";
+  } finally {
+    upload.disabled = false;
+    upload.value = "";
   }
 });
 
+// 9. Previous photo
 prev.addEventListener("click", () => {
   if (!photos.length) return;
 
@@ -130,6 +207,7 @@ prev.addEventListener("click", () => {
   renderAlbum();
 });
 
+// 10. Next photo
 next.addEventListener("click", () => {
   if (!photos.length) return;
 
@@ -137,103 +215,5 @@ next.addEventListener("click", () => {
   renderAlbum();
 });
 
-loadPhotos().then(savedPhotos => {
-  photos = savedPhotos;
-  renderAlbum();
-}).catch(console.error);
-
-const uploadInput = document.getElementById("photo-upload");
-
-const albumImage = document.getElementById("album-image");
-const albumEmpty = document.getElementById("album-empty");
-const albumCaption = document.getElementById("album-caption");
-const albumCount = document.getElementById("album-count");
-const dotsContainer = document.getElementById("album-dots");
-
-const previousButton = document.getElementById("prev");
-const nextButton = document.getElementById("next");
-
-let photos = [];
-let currentIndex = 0;
-
-function renderAlbum() {
-
-  if (photos.length === 0) {
-    albumImage.hidden = true;
-    albumEmpty.hidden = false;
-
-    albumCaption.textContent = "My handmade creations";
-    albumCount.textContent = "0 / 0";
-
-    dotsContainer.innerHTML = "";
-    return;
-  }
-
-  albumEmpty.hidden = true;
-  albumImage.hidden = false;
-
-  albumImage.src = photos[currentIndex].url;
-
-  albumImage.alt =
-    `Cross-stitch project ${currentIndex + 1}`;
-
-  albumCaption.textContent =
-    photos[currentIndex].name;
-
-  albumCount.textContent =
-    `${currentIndex + 1} / ${photos.length}`;
-
-  dotsContainer.innerHTML = photos.map((photo, index) =>
-    `<span class="dot ${
-      index === currentIndex ? "active" : ""
-    }"></span>`
-  ).join("");
-}
-
-uploadInput.addEventListener("change", (event) => {
-
-  const files = Array.from(event.target.files || []);
-
-  files.forEach(file => {
-
-    if (!file.type.startsWith("image/")) {
-      return;
-    }
-
-    photos.push({
-      url: URL.createObjectURL(file),
-      name: file.name
-    });
-
-  });
-
-  if (photos.length) {
-    currentIndex = photos.length - 1;
-  }
-
-  renderAlbum();
-
-  uploadInput.value = "";
-});
-
-previousButton.addEventListener("click", () => {
-
-  if (!photos.length) return;
-
-  currentIndex =
-    (currentIndex - 1 + photos.length) % photos.length;
-
-  renderAlbum();
-});
-
-nextButton.addEventListener("click", () => {
-
-  if (!photos.length) return;
-
-  currentIndex =
-    (currentIndex + 1) % photos.length;
-
-  renderAlbum();
-});
-
-renderAlbum();
+// 11. Start
+loadPhotos();
